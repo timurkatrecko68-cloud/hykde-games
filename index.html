@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hykde games</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Onest:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #171233;
+  --panel: #221b48;
+  --line: #3b3170;
+  --text: #f3efff;
+  --muted: #a9a0d6;
+  --coral: #ff6b57;
+  --sun: #ffd23f;
+  --mint: #46e0d0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Onest', system-ui, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.logo {
+  font-family: 'Unbounded', system-ui, sans-serif;
+  line-height: 1.15;
+}
+
+.wrap {
+  width: min(920px, 100% - 32px);
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--sun);
+}
+
+nav {
+  display: flex;
+  gap: 16px;
+}
+
+nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+nav a:hover {
+  color: var(--text);
+}
+
+h1 {
+  font-size: clamp(36px, 11vw, 84px);
+  font-weight: 800;
+  text-align: center;
+  margin-top: 12px;
+}
+
+.lead {
+  text-align: center;
+  color: var(--muted);
+  max-width: 440px;
+  margin: 10px auto 0;
+}
+
+section {
+  padding: 36px 0;
+}
+
+h2 {
+  font-size: clamp(22px, 6vw, 34px);
+  margin-bottom: 8px;
+}
+
+.hint {
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.stage {
+  position: relative;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+}
+
+#sphere {
+  height: min(72vh, 560px);
+  cursor: grab;
+}
+
+#sphere:active {
+  cursor: grabbing;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+button {
+  font: 600 15px 'Onest', system-ui, sans-serif;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--line);
+  border-radius: 40px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: transform .15s, background .2s;
+}
+
+button:hover {
+  background: var(--line);
+}
+
+button:active {
+  transform: scale(.95);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+
+button.on {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: var(--bg);
+}
+
+button.main {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--bg);
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.hud span {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.hud b {
+  color: var(--sun);
+}
+
+#game {
+  height: 460px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+  background: rgba(23, 18, 51, .85);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.rules {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dot.sun {
+  background: var(--sun);
+}
+
+.dot.coral {
+  background: var(--coral);
+}
+
+.dot.mint {
+  background: var(--mint);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 30px 0 50px;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  nav {
+    gap: 10px;
+  }
+
+  #game {
+    height: 420px;
+  }
+
+  button {
+    padding: 9px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  button {
+    transition: none;
+  }
+}
+#arena #game {
+  height: min(78vh, 560px);
+}
+
+#arena:fullscreen #game {
+  height: 100vh;
+}
+
+#arena {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background:
+    linear-gradient(#5f8, #5f8) center / 2px 100% no-repeat,
+    linear-gradient(#5f8, #5f8) center / 100% 2px no-repeat;
+}
+
+#hurt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 90px 30px #e22;
+}
+
+.info {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+}
+
+.top {
+  top: 10px;
+}
+
+.bottom {
+  bottom: 10px;
+  font-size: 20px;
+}
+
+#pad {
+  position: absolute;
+  right: 12px;
+  bottom: 48px;
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+#pad button {
+  touch-action: none;
+}
+
+#fire {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+
+#stick {
+  position: absolute;
+  left: 24px;
+  bottom: 56px;
+  width: 90px;
+  height: 90px;
+  border: 2px solid #fff6;
+  border-radius: 50%;
+  display: none;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  #pad {
+    display: flex;
+  }
+
+  #stick {
+    display: block;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="logo">hykde games</div>
+  <nav>
+    <a href="#play">Сфера</a>
+    <a href="#arcade">Игра</a>
+      </nav>
+</header>
+
+<main class="wrap">
+  <h1>hykde games</h1>
+  <p class="lead">
+    Потрогай сферу, разбросай точки, а отправляйся на 3D-арену.
+  </p>
+
+  <section id="play">
+    <div class="stage">
+      <canvas id="sphere" aria-label="Интерактивная сфера из точек"></canvas>
+    </div>
+    <div class="controls">
+      <button id="modePush" class="on">Толкать</button>
+      <button id="modePull">Притягивать</button>
+      <button id="modeSpin">Крутить</button>
+      <button id="boom" class="main">Взорвать</button>
+    </div>
+    <div class="controls">
+      <button id="shapeSphere" class="on">Сфера</button>
+      <button id="shapeRing">Бублик</button>
+      <button id="shapeCube">Куб</button>
+      <button id="shapeHeart">Сердце</button>
+      <button id="colors">Сменить цвета</button>
+    </div>
+  </section>
+
+  <section id="arcade">
+    <h2>Арена: штурм</h2>
+    <p class="hint">ПК: WASD, мышь, клик — огонь, R — перезарядка, 1 и 2 — оружие, P — пауза.<br>Телефон: слева ходьба, справа обзор и кнопка огня.</p>
+    <div class="stage" id="arena">
+      <canvas id="game" aria-label="3D-шутер"></canvas>
+      <div id="cross"></div>
+      <div id="hurt"></div>
+      <div class="info top"><span id="wave"></span><span id="score"></span></div>
+      <div class="info bottom"><span id="hp"></span><span id="ammo"></span></div>
+      <div id="stick"></div>
+      <div id="pad">
+        <button id="swap">Оружие</button>
+        <button id="reload">Заряд</button>
+        <button id="fire" class="main">Огонь</button>
+      </div>
+      <div class="overlay" id="overlay">
+        <h3 id="overTitle">Арена: штурм</h3>
+        <p id="overText">Отбивайся от волн ботов. Выстрел в голову убивает сразу.</p>
+        <button id="start" class="main">В бой</button>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="pause">Пауза</button>
+      <button id="full">Во весь экран</button>
+      <button id="sound" class="on">Звук включён</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>© 2026 hykde games</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+
+/* ---------- общие помощники ---------- */
+
+const byId = (id) => document.getElementById(id);
+
+const rand = (min, max) => min + Math.random() * (max - min);
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function load(key) {
+  try {
+    return Number(localStorage.getItem(key)) || 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch (error) {
+    // хранилище недоступно: рекорд живёт до перезагрузки
+  }
+}
+
+function fitCanvas(canvas) {
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const context = canvas.getContext('2d');
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return {
+    context,
+    width,
+    height
+  };
+}
+
+/* ---------- формы из точек ---------- */
+
+const COUNT = window.innerWidth < 600 ? 1100 : 1800;
+
+function makeSphere(index) {
+  const y = 1 - (index / (COUNT - 1)) * 2;
+  const radius = Math.sqrt(1 - y * y);
+  const angle = index * 2.399963;
+  return {
+    x: Math.cos(angle) * radius,
+    y: y,
+    z: Math.sin(angle) * radius
+  };
+}
+
+function makeRing() {
+  const u = rand(0, Math.PI * 2);
+  const v = rand(0, Math.PI * 2);
+  const big = 0.85;
+  const small = 0.32;
+  return {
+    x: (big + small * Math.cos(v)) * Math.cos(u),
+    y: small * Math.sin(v),
+    z: (big + small * Math.cos(v)) * Math.sin(u)
+  };
+}
+
+function makeCube(index) {
+  const face = index % 6;
+  const a = rand(-0.75, 0.75);
+  const b = rand(-0.75, 0.75);
+  const side = face % 2 === 0 ? 0.75 : -0.75;
+  if (face < 2) {
+    return {
+      x: side,
+      y: a,
+      z: b
+    };
+  }
+  if (face < 4) {
+    return {
+      x: a,
+      y: side,
+      z: b
+    };
+  }
+  return {
+    x: a,
+    y: b,
+    z: side
+  };
+}
+
+function makeHeart() {
+  const t = rand(0, Math.PI * 2);
+  const fill = Math.sqrt(Math.random());
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y =
+    13 * Math.cos(t) -
+    5 * Math.cos(2 * t) -
+    2 * Math.cos(3 * t) -
+    Math.cos(4 * t);
+  return {
+    x: (x / 16) * fill,
+    y: (-y / 16) * fill,
+    z: rand(-0.25, 0.25) * (1 - fill * 0.5)
+  };
+}
+
+const shapes = {
+  shapeSphere: makeSphere,
+  shapeRing: makeRing,
+  shapeCube: makeCube,
+  shapeHeart: makeHeart
+};
+
+const palettes = [
+  ['#ffd23f', '#ff6b57', '#f3efff'],
+  ['#46e0d0', '#7aa2ff', '#f3efff'],
+  ['#ff7ac8', '#b58cff', '#ffd23f'],
+  ['#9dff6b', '#46e0d0', '#ffffff']
+];
+
+/* ---------- сфера ---------- */
+
+const sphereCanvas = byId('sphere');
+
+let view = fitCanvas(sphereCanvas);
+let palette = 0;
+let mode = 'push';
+let rotationY = 0;
+let rotationX = -0.3;
+let spinSpeed = reduced ? 0 : 0.003;
+
+const pointer = {
+  x: 0,
+  y: 0,
+  lastX: 0,
+  lastY: 0,
+  active: false
+};
+
+const waves = [];
+
+const particles = Array.from({ length: COUNT }, (unused, index) => {
+  const target = makeSphere(index);
+  return {
+    x: target.x,
+    y: target.y,
+    z: target.z,
+    target,
+    offsetX: 0,
+    offsetY: 0,
+    speedX: 0,
+    speedY: 0,
+    color: index % 3,
+    size: rand(1.2, 2.6)
+  };
+});
+
+function setShape(id) {
+  particles.forEach((particle, index) => {
+    particle.target = shapes[id](index);
+  });
+  Object.keys(shapes).forEach((key) => {
+    byId(key).classList.toggle('on', key === id);
+  });
+}
+
+function setMode(next, id) {
+  mode = next;
+  ['modePush', 'modePull', 'modeSpin'].forEach((key) => {
+    byId(key).classList.toggle('on', key === id);
+  });
+}
+
+function explode(power) {
+  particles.forEach((particle) => {
+    const angle = rand(0, Math.PI * 2);
+    const force = rand(0.3, 1) * power;
+    particle.speedX += Math.cos(angle) * force;
+    particle.speedY += Math.sin(angle) * force;
+  });
+}
+
+function pointerPosition(event, canvas) {
+  const box = canvas.getBoundingClientRect();
+  return {
+    x: event.clientX - box.left,
+    y: event.clientY - box.top
+  };
+}
+
+sphereCanvas.addEventListener('pointerdown', (event) => {
+  const position = pointerPosition(event, sphereCanvas);
+  sphereCanvas.setPointerCapture(event.pointerId);
+  pointer.x = position.x;
+  pointer.y = position.y;
+  pointer.lastX = position.x;
+  pointer.lastY = position.y;
+  pointer.active = true;
+  waves.push({
+    x: position.x,
+    y: position.y,
+    radius: 0,
+    life: 1
+  });
+});
+
+sphereCanvas.addEventListener('pointermove', (event) => {
+  const position = pointerPosition(event, sphereCanvas);
+  pointer.x = position.x;
+  pointer.y = position.y;
+  if (event.pointerType === 'mouse') {
+    pointer.active = true;
+  }
+  if (mode === 'spin' && event.buttons) {
+    rotationY += (position.x - pointer.lastX) * 0.01;
+    rotationX += (position.y - pointer.lastY) * 0.01;
+    rotationX = clamp(rotationX, -1.3, 1.3);
+  }
+  pointer.lastX = position.x;
+  pointer.lastY = position.y;
+});
+
+function releasePointer() {
+  pointer.active = false;
+}
+
+sphereCanvas.addEventListener('pointerup', releasePointer);
+sphereCanvas.addEventListener('pointercancel', releasePointer);
+sphereCanvas.addEventListener('pointerleave', releasePointer);
+
+function rotatePoint(particle) {
+  const cosY = Math.cos(rotationY);
+  const sinY = Math.sin(rotationY);
+  const cosX = Math.cos(rotationX);
+  const sinX = Math.sin(rotationX);
+  const x = particle.x * cosY - particle.z * sinY;
+  const depth = particle.x * sinY + particle.z * cosY;
+  const y = particle.y * cosX - depth * sinX;
+  const z = particle.y * sinX + depth * cosX;
+  return {
+    x,
+    y,
+    z
+  };
+}
+
+const smooth = { x: 0, y: 0, power: 0 };
+
+function applyTouch(particle, screenX, screenY, step) {
+  if (smooth.power < 0.01 || mode === 'spin') {
+    return;
+  }
+  const dx = screenX - smooth.x;
+  const dy = screenY - smooth.y;
+  const distance = Math.hypot(dx, dy) || 1;
+  const reach = 130;
+  if (distance > reach) {
+    return;
+  }
+  const near = 1 - distance / reach;
+  const force = near * near * (3 - 2 * near) * 0.75 * smooth.power;
+  const direction = mode === 'push' ? 1 : -0.5;
+  particle.speedX += (dx / distance) * force * direction * step;
+  particle.speedY += (dy / distance) * force * direction * step;
+}
+
+function applyWaves(particle, screenX, screenY, step) {
+  waves.forEach((wave) => {
+    const dx = screenX - wave.x;
+    const dy = screenY - wave.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    const gap = (distance - wave.radius) / 28;
+    const force = Math.exp(-gap * gap) * wave.life * 0.45 * step;
+    particle.speedX += (dx / distance) * force;
+    particle.speedY += (dy / distance) * force;
+  });
+}
+
+function updateParticle(particle, step) {
+  const ease = 1 - Math.pow(0.965, step);
+  particle.x += (particle.target.x - particle.x) * ease;
+  particle.y += (particle.target.y - particle.y) * ease;
+  particle.z += (particle.target.z - particle.z) * ease;
+  particle.speedX -= particle.offsetX * 0.0045 * step;
+  particle.speedY -= particle.offsetY * 0.0045 * step;
+  const damping = Math.pow(0.91, step);
+  particle.speedX *= damping;
+  particle.speedY *= damping;
+  particle.offsetX += particle.speedX * step;
+  particle.offsetY += particle.speedY * step;
+}
+
+function drawSphere(step) {
+  const { context, width, height } = view;
+  const scale = Math.min(width, height) * 0.36;
+  const colors = palettes[palette];
+  context.clearRect(0, 0, width, height);
+  const follow = 1 - Math.pow(0.82, step);
+  if (pointer.active && smooth.power < 0.02) {
+    smooth.x = pointer.x;
+    smooth.y = pointer.y;
+  }
+  smooth.x += (pointer.x - smooth.x) * follow;
+  smooth.y += (pointer.y - smooth.y) * follow;
+  smooth.power += ((pointer.active ? 1 : 0) - smooth.power) * follow * 0.6;
+  rotationY += spinSpeed * step;
+
+  for (let i = waves.length - 1; i >= 0; i -= 1) {
+    waves[i].radius += 6 * step;
+    waves[i].life -= 0.016 * step;
+    if (waves[i].life <= 0) {
+      waves.splice(i, 1);
+    }
+  }
+
+  particles.forEach((particle) => {
+    updateParticle(particle, step);
+    const point = rotatePoint(particle);
+    const perspective = 3.2 / (3.2 - point.z);
+    const screenX =
+      width / 2 + point.x * scale * perspective + particle.offsetX;
+    const screenY =
+      height / 2 + point.y * scale * perspective + particle.offsetY;
+    applyTouch(particle, screenX, screenY, step);
+    applyWaves(particle, screenX, screenY, step);
+    context.globalAlpha = clamp(0.6 + point.z * 0.4, 0.2, 1);
+    context.fillStyle = colors[particle.color];
+    context.beginPath();
+    context.arc(
+      screenX,
+      screenY,
+      particle.size * perspective,
+      0,
+      Math.PI * 2
+    );
+    context.fill();
+  });
+
+  waves.forEach((wave) => {
+    context.globalAlpha = wave.life * 0.5;
+    context.strokeStyle = colors[0];
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
+    context.stroke();
+  });
+
+  context.globalAlpha = 1;
+}
+
+byId('modePush').onclick = () => setMode('push', 'modePush');
+byId('modePull').onclick = () => setMode('pull', 'modePull');
+byId('modeSpin').onclick = () => setMode('spin', 'modeSpin');
+byId('boom').onclick = () => explode(9);
+
+Object.keys(shapes).forEach((id) => {
+  byId(id).onclick = () => setShape(id);
+});
+
+byId('colors').onclick = () => {
+  palette = (palette + 1) % palettes.length;
+};
+
+/* ---------- звук ---------- */
+
+let audio = null;
+let soundOn = true;
+
+function beep(frequency, duration, type) {
+  if (!soundOn) {
+    return;
+  }
+  const AudioClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioClass) {
+    return;
+  }
+  audio = audio || new AudioClass();
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  oscillator.type = type || 'sine';
+  oscillator.frequency.value = frequency;
+  gain.gain.setValueAtTime(0.08, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audio.currentTime + duration
+  );
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.start();
+  oscillator.stop(audio.currentTime + duration);
+}
+
+byId('sound').onclick = (event) => {
+  soundOn = !soundOn;
+  event.target.classList.toggle('on', soundOn);
+  event.target.textContent = soundOn ? 'Звук включён' : 'Звук выключен';
+};
+
+/* ---------- 3D-арена ---------- */
+
+const gameCanvas = byId('game');
+const has3d = Boolean(window.THREE);
+const HALF = 19;
+
+const weapons = [
+  { name: 'Винтовка', size: 30, delay: 0.1, damage: 34, kick: 0.012, auto: true, length: 0.9 },
+  { name: 'Пистолет', size: 12, delay: 0.28, damage: 45, kick: 0.025, auto: false, length: 0.4 }
+];
+
+const game = { running: false, paused: false, score: 0, hp: 100, wave: 0, best: load('hykde-arena') };
+const hero = { x: 0, z: 15, yaw: 0, pitch: 0 };
+const keys = {};
+const touches = new Map();
+const move = { x: 0, y: 0 };
+const crates = [];
+const solids = [];
+let bots = [];
+let effects = [];
+let ammo = [30, 12];
+let current = 0;
+let cooldown = 0;
+let reloading = 0;
+let trigger = false;
+let recoil = 0;
+let renderer, scene, camera, gun, barrel, flash, ray;
+
+function noiseTexture(base, line, repeat) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const context = canvas.getContext('2d');
+  context.fillStyle = base;
+  context.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 4000; i += 1) {
+    context.fillStyle = Math.random() < 0.5 ? '#0002' : '#fff1';
+    context.fillRect(rand(0, 256), rand(0, 256), 3, 3);
+  }
+  context.strokeStyle = line;
+  context.lineWidth = 10;
+  context.strokeRect(0, 0, 256, 256);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeat, repeat);
+  return texture;
+}
+
+function box(w, h, d, material, x, y, z, parent) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  (parent || scene).add(mesh);
+  return mesh;
+}
+
+function paint(color, map) {
+  return new THREE.MeshStandardMaterial({ color, map: map || null, roughness: 0.75 });
+}
+
+function buildArena() {
+  renderer = new THREE.WebGLRenderer({ canvas: gameCanvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x9cc4e8);
+  scene.fog = new THREE.Fog(0x9cc4e8, 25, 65);
+  camera = new THREE.PerspectiveCamera(75, 1, 0.05, 100);
+  camera.rotation.order = 'YXZ';
+  scene.add(camera);
+  scene.add(new THREE.HemisphereLight(0xdcecff, 0x8a6a45, 0.8));
+  const sun = new THREE.DirectionalLight(0xffe2b0, 1.4);
+  sun.position.set(12, 25, 8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25 });
+  scene.add(sun);
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), paint(0xffffff, noiseTexture('#b89a6c', '#9c8058', 10)));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const wall = paint(0xffffff, noiseTexture('#c9ad7f', '#8f744e', 4));
+  [[0, -20, 40, 1], [0, 20, 40, 1], [-20, 0, 1, 40], [20, 0, 1, 40]].forEach(([x, z, w, d]) => {
+    solids.push(box(w, 5, d, wall, x, 2.5, z));
+  });
+
+  const wood = paint(0xffffff, noiseTexture('#9a6a38', '#5d3d1d', 1));
+  const metal = paint(0xffffff, noiseTexture('#4f7a6a', '#2e4a40', 1));
+  [[-8, 6, 3], [8, 6, 2], [0, 0, 4], [-11, -6, 2], [10, -7, 3], [3, -12, 2], [-4, 11, 2], [13, 2, 2]].forEach(([x, z, size], i) => {
+    const height = i % 3 === 0 ? 2.6 : 1.4;
+    solids.push(box(size, height, size, i % 2 ? metal : wood, x, height / 2, z));
+    crates.push({ x, z, half: size / 2 });
+  });
+
+  ray = new THREE.Raycaster();
+  buildGun();
+}
+
+function buildGun() {
+  if (gun) {
+    camera.remove(gun);
+  }
+  const length = weapons[current].length;
+  const dark = paint(0x22252b);
+  const skin = paint(0xc98f66);
+  const wood = paint(0x8a5128);
+  gun = new THREE.Group();
+  box(0.09, 0.12, length * 0.7, dark, 0, 0, 0, gun);
+  box(0.035, 0.035, length * 0.6, dark, 0, 0.025, -length * 0.6, gun);
+  box(0.06, 0.2, 0.09, current ? dark : wood, 0, -0.14, 0.03, gun).rotation.x = -0.2;
+  box(0.02, 0.05, 0.02, dark, 0, 0.09, -length * 0.3, gun);
+  box(0.11, 0.1, 0.13, skin, 0.01, -0.16, 0.14, gun);
+  box(0.13, 0.13, 0.4, paint(0x34465c), 0.04, -0.23, 0.38, gun);
+  if (!current) {
+    box(0.08, 0.1, 0.3, wood, 0, -0.01, 0.42, gun);
+  }
+  barrel = new THREE.Object3D();
+  barrel.position.set(0, 0.025, -length * 0.92);
+  gun.add(barrel);
+  flash = new THREE.PointLight(0xffb040, 0, 8);
+  barrel.add(flash);
+  camera.add(gun);
+}
+
+function spawnBot() {
+  const group = new THREE.Group();
+  const cloth = paint([0x8c3b32, 0x3d5a80, 0x55603a][bots.length % 3]);
+  const dark = paint(0x20232a);
+  const parts = [
+    box(0.7, 0.8, 0.4, cloth, 0, 1.15, 0, group),
+    box(0.25, 0.75, 0.3, dark, -0.18, 0.38, 0, group),
+    box(0.25, 0.75, 0.3, dark, 0.18, 0.38, 0, group),
+    box(0.4, 0.4, 0.4, paint(0xd9a47a), 0, 1.78, 0, group)
+  ];
+  box(0.44, 0.16, 0.44, dark, 0, 2.02, 0, group);
+  box(0.1, 0.12, 0.8, dark, 0.25, 1.2, 0.35, group);
+  group.position.set(rand(-17, 17), 0, rand(-18, -14));
+  scene.add(group);
+  const bot = { group, hp: 100, timer: rand(1, 2), side: Math.random() < 0.5 ? -1 : 1 };
+  parts.forEach((part, i) => {
+    part.userData = { bot, head: i === 3 };
+  });
+  bots.push(bot);
+}
+
+function blocked(x, z, pad) {
+  if (Math.abs(x) > HALF - pad || Math.abs(z) > HALF - pad) {
+    return true;
+  }
+  return crates.some((c) => Math.abs(x - c.x) < c.half + pad && Math.abs(z - c.z) < c.half + pad);
+}
+
+function walk(position, dx, dz) {
+  if (!blocked(position.x + dx, position.z, 0.45)) {
+    position.x += dx;
+  }
+  if (!blocked(position.x, position.z + dz, 0.45)) {
+    position.z += dz;
+  }
+}
+
+function tracer(from, to, color) {
+  const geometry = new THREE.BufferGeometry().setFromPoints([from, to]);
+  const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color }));
+  scene.add(line);
+  effects.push({ mesh: line, life: 0.06 });
+}
+
+function puff(point, color) {
+  for (let i = 0; i < 7; i += 1) {
+    const mesh = box(0.05, 0.05, 0.05, new THREE.MeshBasicMaterial({ color }), point.x, point.y, point.z);
+    const speed = new THREE.Vector3(rand(-2, 2), rand(0, 3), rand(-2, 2));
+    effects.push({ mesh, speed, life: 0.35 });
+  }
+}
+
+function updateHud() {
+  byId('hp').textContent = '✚ ' + Math.max(0, Math.ceil(game.hp));
+  byId('ammo').textContent = weapons[current].name + ' ' + (reloading > 0 ? '…' : ammo[current] + '/' + weapons[current].size);
+  byId('wave').textContent = 'Волна ' + game.wave;
+  byId('score').textContent = 'Очки ' + game.score + ' · рекорд ' + game.best;
+}
+
+function reload() {
+  if (game.running && !reloading && ammo[current] < weapons[current].size) {
+    reloading = 1.4;
+    beep(220, 0.1, 'square');
+    updateHud();
+  }
+}
+
+function swap(index) {
+  if (!game.running || index === current) {
+    return;
+  }
+  current = index;
+  reloading = 0;
+  cooldown = 0.3;
+  buildGun();
+  updateHud();
+}
+
+function shoot() {
+  const weapon = weapons[current];
+  if (!ammo[current]) {
+    reload();
+    return;
+  }
+  ammo[current] -= 1;
+  cooldown = weapon.delay;
+  const spread = 0.006 + recoil * 0.12;
+  ray.setFromCamera({ x: rand(-spread, spread), y: rand(-spread, spread) }, camera);
+  const targets = solids.slice();
+  bots.forEach((bot) => targets.push(...bot.group.children));
+  const hit = ray.intersectObjects(targets)[0];
+  const start = barrel.getWorldPosition(new THREE.Vector3());
+  if (hit) {
+    tracer(start, hit.point, 0xffe08a);
+    const bot = hit.object.userData.bot;
+    puff(hit.point, bot ? 0xc52020 : 0xd8c090);
+    if (bot) {
+      bot.hp -= hit.object.userData.head ? 100 : weapon.damage;
+      beep(hit.object.userData.head ? 1200 : 700, 0.07, 'triangle');
+      if (bot.hp <= 0) {
+        game.score += hit.object.userData.head ? 150 : 100;
+        scene.remove(bot.group);
+        bots = bots.filter((other) => other !== bot);
+      }
+    }
+  }
+  recoil = Math.min(recoil + 0.07, 0.3);
+  hero.pitch = clamp(hero.pitch + weapon.kick, -1.3, 1.3);
+  flash.intensity = 3;
+  beep(current ? 190 : 140, 0.09, 'sawtooth');
+  updateHud();
+}
+
+function updateBots(dt) {
+  const eye = camera.position;
+  bots.forEach((bot) => {
+    const p = bot.group.position;
+    const dx = hero.x - p.x;
+    const dz = hero.z - p.z;
+    const distance = Math.hypot(dx, dz) || 1;
+    const from = new THREE.Vector3(p.x, 1.5, p.z);
+    ray.set(from, eye.clone().sub(from).normalize());
+    const cover = ray.intersectObjects(solids)[0];
+    const sees = !cover || cover.distance > from.distanceTo(eye);
+    bot.group.rotation.y = Math.atan2(dx, dz);
+    const speed = (1.6 + game.wave * 0.12) * dt;
+    const forward = !sees || distance > 9 ? 1 : 0;
+    const strafe = forward ? 0 : bot.side * 0.6;
+    const before = p.x + p.z;
+    walk(p, (dx * forward + dz * strafe) / distance * speed, (dz * forward - dx * strafe) / distance * speed);
+    if (Math.abs(p.x + p.z - before) < speed * 0.2) {
+      walk(p, (dz / distance) * bot.side * speed, (-dx / distance) * bot.side * speed);
+    }
+    bot.timer -= dt;
+    if (sees && bot.timer <= 0) {
+      bot.timer = rand(1, 2.2);
+      const success = Math.random() < clamp(1 - distance / 35, 0.2, 0.7);
+      const aim = eye.clone();
+      aim.y -= 0.3;
+      if (!success) {
+        aim.x += rand(-2, 2);
+      }
+      tracer(from, aim, 0xff7755);
+      beep(100, 0.08, 'square');
+      if (success) {
+        game.hp -= 8;
+        byId('hurt').style.opacity = 1;
+        updateHud();
+      }
+    }
+  });
+}
+
+function nextWave() {
+  game.wave += 1;
+  game.hp = Math.min(100, game.hp + 25);
+  for (let i = 0; i < 2 + game.wave; i += 1) {
+    spawnBot();
+  }
+  updateHud();
+}
+
+function showOverlay(title, text, label) {
+  byId('overTitle').textContent = title;
+  byId('overText').textContent = text;
+  byId('start').textContent = label;
+  byId('overlay').hidden = false;
+  trigger = false;
+  Object.keys(keys).forEach((key) => delete keys[key]);
+  if (document.pointerLockElement) {
+    document.exitPointerLock();
+  }
+}
+
+function startGame() {
+  if (!has3d || !renderer) {
+    byId('overText').textContent = '3D не запустилось. Нужны интернет и браузер с WebGL.';
+    return;
+  }
+  if (!game.paused) {
+    bots.forEach((bot) => scene.remove(bot.group));
+    bots = [];
+    Object.assign(game, { score: 0, hp: 100, wave: 0 });
+    Object.assign(hero, { x: 0, z: 15, yaw: 0, pitch: 0 });
+    ammo = weapons.map((weapon) => weapon.size);
+    reloading = 0;
+    nextWave();
+  }
+  game.running = true;
+  game.paused = false;
+  byId('overlay').hidden = true;
+  if (matchMedia('(pointer: fine)').matches && gameCanvas.requestPointerLock) {
+    gameCanvas.requestPointerLock();
+  }
+}
+
+function pauseGame() {
+  if (game.running && !game.paused) {
+    game.paused = true;
+    showOverlay('Пауза', 'Бой остановлен.', 'Продолжить');
+  }
+}
+
+function endGame() {
+  game.running = false;
+  game.best = Math.max(game.best, game.score);
+  save('hykde-arena', game.best);
+  updateHud();
+  showOverlay('Раунд проигран', 'Очки: ' + game.score + '. Волна: ' + game.wave, 'Ещё раз');
+}
+
+function updateArena(dt) {
+  if (!renderer) {
+    return;
+  }
+  if (game.running && !game.paused) {
+    const forward = clamp((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - move.y, -1, 1);
+    const side = clamp((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + move.x, -1, 1);
+    const sin = Math.sin(hero.yaw);
+    const cos = Math.cos(hero.yaw);
+    walk(hero, (side * cos - forward * sin) * 5 * dt, (-side * sin - forward * cos) * 5 * dt);
+    cooldown -= dt;
+    if (reloading > 0) {
+      reloading -= dt;
+      if (reloading <= 0) {
+        reloading = 0;
+        ammo[current] = weapons[current].size;
+        updateHud();
+      }
+    } else if (trigger && cooldown <= 0) {
+      shoot();
+      trigger = weapons[current].auto && trigger;
+    }
+    updateBots(dt);
+    effects.forEach((effect) => {
+      effect.life -= dt;
+      if (effect.speed) {
+        effect.speed.y -= 9 * dt;
+        effect.mesh.position.addScaledVector(effect.speed, dt);
+      }
+      if (effect.life <= 0) {
+        scene.remove(effect.mesh);
+        effect.mesh.geometry.dispose();
+      }
+    });
+    effects = effects.filter((effect) => effect.life > 0);
+    if (game.hp <= 0) {
+      endGame();
+    } else if (!bots.length) {
+      nextWave();
+    }
+  }
+  recoil *= Math.pow(0.02, dt);
+  flash.intensity *= Math.pow(0.000001, dt);
+  const hurt = byId('hurt');
+  hurt.style.opacity = Math.max(0, Number(hurt.style.opacity) - dt * 2);
+  camera.position.set(hero.x, 1.65, hero.z);
+  camera.rotation.set(hero.pitch, hero.yaw, 0);
+  gun.position.set(0.24, -0.23 - (reloading > 0 ? 0.2 : 0), -0.55 + recoil * 0.35);
+  gun.rotation.x = recoil * 0.5 - (reloading > 0 ? 0.6 : 0);
+  renderer.render(scene, camera);
+}
+
+function resizeArena() {
+  if (renderer) {
+    const width = gameCanvas.clientWidth;
+    const height = gameCanvas.clientHeight;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+}
+
+function look(dx, dy, speed) {
+  if (game.running && !game.paused) {
+    hero.yaw -= dx * speed;
+    hero.pitch = clamp(hero.pitch - dy * speed, -1.3, 1.3);
+  }
+}
+
+gameCanvas.addEventListener('pointerdown', (event) => {
+  gameCanvas.setPointerCapture(event.pointerId);
+  const position = pointerPosition(event, gameCanvas);
+  const walking = event.pointerType === 'touch' && position.x < gameCanvas.clientWidth / 2;
+  touches.set(event.pointerId, { walking, x: event.clientX, y: event.clientY });
+  if (event.pointerType === 'mouse' && event.button === 0) {
+    trigger = true;
+  }
+});
+
+gameCanvas.addEventListener('pointermove', (event) => {
+  if (document.pointerLockElement) {
+    look(event.movementX, event.movementY, 0.0022);
+    return;
+  }
+  const touch = touches.get(event.pointerId);
+  if (!touch) {
+    return;
+  }
+  const dx = event.clientX - touch.x;
+  const dy = event.clientY - touch.y;
+  if (touch.walking) {
+    move.x = clamp(dx / 50, -1, 1);
+    move.y = clamp(dy / 50, -1, 1);
+  } else {
+    look(dx, dy, 0.006);
+    touch.x = event.clientX;
+    touch.y = event.clientY;
+  }
+});
+
+function endTouch(event) {
+  const touch = touches.get(event.pointerId);
+  if (touch && touch.walking) {
+    move.x = 0;
+    move.y = 0;
+  }
+  touches.delete(event.pointerId);
+  if (event.pointerType === 'mouse') {
+    trigger = false;
+  }
+}
+
+gameCanvas.addEventListener('pointerup', endTouch);
+gameCanvas.addEventListener('pointercancel', endTouch);
+
+const fireButton = byId('fire');
+fireButton.addEventListener('pointerdown', () => {
+  trigger = true;
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => {
+  fireButton.addEventListener(name, () => {
+    trigger = false;
+  });
+});
+
+window.addEventListener('keydown', (event) => {
+  if (!game.running || game.paused) {
+    return;
+  }
+  keys[event.code] = true;
+  if (event.code === 'KeyR') {
+    reload();
+  }
+  if (event.code === 'Digit1') {
+    swap(0);
+  }
+  if (event.code === 'Digit2') {
+    swap(1);
+  }
+  if (event.code === 'KeyP') {
+    pauseGame();
+  }
+});
+
+window.addEventListener('keyup', (event) => {
+  keys[event.code] = false;
+});
+
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement) {
+    trigger = false;
+    pauseGame();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pauseGame();
+  }
+});
+
+byId('start').onclick = startGame;
+byId('pause').onclick = pauseGame;
+byId('reload').onclick = reload;
+byId('swap').onclick = () => swap(1 - current);
+byId('full').onclick = () => {
+  const arena = byId('arena');
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else if (arena.requestFullscreen) {
+    arena.requestFullscreen();
+  }
+};
+document.addEventListener('fullscreenchange', () => setTimeout(resizeArena, 100));
+
+if (has3d) {
+  try {
+    buildArena();
+  } catch (error) {
+    renderer = null;
+  }
+}
+
+/* ---------- главный цикл ---------- */
+
+window.addEventListener('resize', () => {
+  view = fitCanvas(sphereCanvas);
+  resizeArena();
+});
+
+let previousTime = performance.now();
+
+function frame(time) {
+  const step = Math.min((time - previousTime) / 16.67, 3);
+  previousTime = time;
+  drawSphere(step);
+  updateArena(step / 60);
+  requestAnimationFrame(frame);
+}
+
+resizeArena();
+updateHud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
